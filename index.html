@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncDemand · Wingman — 소상공인 운영 코파일럿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  html, body { margin:0; padding:0; background:#e8e8ed; }
+  body {
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Apple SD Gothic Neo", "Pretendard", "Inter", sans-serif;
+    -webkit-font-smoothing:antialiased;
+    color:#1d1d1f;
+    letter-spacing:-0.018em;
+  }
+  * { box-sizing:border-box; }
+  @keyframes pulseDot { 0%,100%{opacity:0.5; transform:scale(1);} 50%{opacity:1; transform:scale(1.35);} }
+  @keyframes floatY { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-4px);} }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px);} to { opacity:1; transform:translateY(0);} }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  html { scroll-behavior:smooth; }
+
+  /* --- design-review fixes (additive: behavior only, resting visual unchanged) --- */
+  /* Interaction States: visible keyboard focus on every interactive element */
+  article a:focus-visible,
+  article button:focus-visible {
+    outline:2px solid #0a84ff;
+    outline-offset:2px;
+    border-radius:12px;
+  }
+  /* Interaction States: subtle hover/active affordance.
+     Uses filter/transform (not set inline) so it layers over inline styles
+     for both light chips and dark buttons without !important. */
+  @media (hover:hover) {
+    article a[href]:hover,
+    article button:hover { filter:brightness(0.96); }
+  }
+  article a[href]:active,
+  article button:active { transform:translateY(0.5px); filter:brightness(0.92); }
+
+  /* Motion: honor the OS "reduce motion" setting. Stops the infinite
+     pulseDot/floatY loops and the spinner for users who opt out. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration:0.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:0.001ms !important;
+    }
+    html { scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ====================== OUTER BACKDROP ====================== -->
+<div style="min-height:100vh; background:linear-gradient(180deg,#eceef1 0%,#e2e4e8 100%); display:flex; justify-content:center; padding:24px 16px 80px;">
+
+  <!-- ====================== APP-RATIO COLUMN (430px) ====================== -->
+  <article style="width:100%; max-width:430px; background:#fff; border-radius:42px; overflow:hidden; box-shadow:0 30px 80px -20px rgba(0,0,0,0.25), 0 8px 24px -8px rgba(0,0,0,0.12);">
+
+    <!-- =========================================================== -->
+    <!-- 1. HERO                                                       -->
+    <!-- =========================================================== -->
+    <section style="background:linear-gradient(180deg,#fafafc 0%,#fff 70%); padding:22px 28px 36px; position:relative; overflow:hidden;">
+      <div style="position:absolute; top:-60px; right:-40px; width:240px; height:240px; border-radius:50%; background:radial-gradient(circle, rgba(180,180,190,0.25) 0%, rgba(180,180,190,0) 70%); pointer-events:none;"></div>
+
+      <!-- top bar -->
+      <div style="display:flex; align-items:center; justify-content:space-between; position:relative;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img src="wingman_logo.png" alt="Wingman" style="width:26px; height:26px; object-fit:contain; mix-blend-mode:multiply; display:block;"/>
+          <div style="font-family:'Inter',sans-serif; font-style:italic; font-weight:900; font-size:15px; letter-spacing:-0.01em; color:#1d1d1f;">Wingman</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; padding:5px 10px; background:#f5f5f7; border-radius:980px; font-size:11px; color:#3a3a3c; font-weight:500;">
+          <span style="width:6px; height:6px; border-radius:50%; background:#34c759; animation:pulseDot 2.4s infinite;"></span>
+          망원동 · 베이커리 오븐
+        </div>
+      </div>
+
+      <!-- centerpiece logo -->
+      <div style="margin:14px auto 4px; width:124px; height:124px; position:relative; animation:floatY 5s ease-in-out infinite;">
+        <img src="wingman_logo.png" alt="Wingman" style="width:100%; height:100%; object-fit:contain; mix-blend-mode:multiply;"/>
+      </div>
+
+      <div style="text-align:center; font-size:11.5px; color:#86868b; font-weight:600; letter-spacing:0.18em; text-transform:uppercase;">소상공인 운영 코파일럿</div>
+
+      <h1 style="margin:14px 0 0; font-size:42px; line-height:1.04; letter-spacing:-0.04em; font-weight:700; color:#1d1d1f; text-align:center;">
+        예측이 아니라 <span style="background:linear-gradient(180deg,#86868b 0%,#1d1d1f 100%); -webkit-background-clip:text; background-clip:text; color:transparent;">감지,</span><br>
+        추천이 아니라 <span style="background:linear-gradient(180deg,#86868b 0%,#1d1d1f 100%); -webkit-background-clip:text; background-clip:text; color:transparent;">실행.</span>
+      </h1>
+
+      <p style="margin:18px auto 0; font-size:15.5px; line-height:1.55; color:#3a3a3c; letter-spacing:-0.012em; max-width:340px; text-align:center;">
+        POS가 발견하고, AI가 실행합니다.<br>사장님은 승인만 누르세요.
+      </p>
+
+      <div style="margin-top:24px; display:flex; gap:8px; justify-content:center;">
+        <a href="https://tmlee-amadas.github.io/wingman/" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:6px; padding:12px 22px; background:#1d1d1f; color:#fff; text-decoration:none; border-radius:980px; font-size:14px; font-weight:500; letter-spacing:-0.01em;">AI로 직접 만들어보기 <span style="font-size:12px;">›</span></a>
+      </div>
+
+      <!-- LIVE MINI DASHBOARD -->
+      <div style="margin-top:32px; background:#fbfbfd; border:1px solid rgba(0,0,0,0.06); border-radius:22px; padding:13px; box-shadow:0 4px 14px -6px rgba(0,0,0,0.08);">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:0 4px 10px;">
+          <div style="display:flex; align-items:center; gap:5px;">
+            <span style="width:7px; height:7px; border-radius:50%; background:#ff5f57;"></span>
+            <span style="width:7px; height:7px; border-radius:50%; background:#febc2e;"></span>
+            <span style="width:7px; height:7px; border-radius:50%; background:#28c840;"></span>
+          </div>
+          <div style="font-size:10px; color:#86868b; font-weight:500;">베이커리 오븐 · 오후 2시 14분</div>
+          <span style="width:14px;"></span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+          <div style="background:#fff; border-radius:11px; padding:10px 11px;">
+            <div style="font-size:9.5px; color:#86868b;">오늘 매출</div>
+            <div style="margin-top:4px; font-size:14px; font-weight:700; letter-spacing:-0.02em; line-height:1;">684K</div>
+            <div style="margin-top:4px; font-size:9.5px; color:#ff3b30; font-weight:600;">▼ 12%</div>
+          </div>
+          <div style="background:#fff; border-radius:11px; padding:10px 11px;">
+            <div style="font-size:9.5px; color:#86868b;">예상 폐기</div>
+            <div style="margin-top:4px; font-size:14px; font-weight:700; letter-spacing:-0.02em; line-height:1; color:#ff9500;">42K</div>
+            <div style="margin-top:4px; font-size:9.5px; color:#86868b;">바게트 8</div>
+          </div>
+          <div style="background:#fff; border-radius:11px; padding:10px 11px;">
+            <div style="font-size:9.5px; color:#86868b;">방문 손님</div>
+            <div style="margin-top:4px; font-size:14px; font-weight:700; letter-spacing:-0.02em; line-height:1;">87<span style="font-size:9.5px; color:#86868b; font-weight:500;">명</span></div>
+            <div style="margin-top:4px; font-size:9.5px; color:#86868b;">단골 38</div>
+          </div>
+        </div>
+
+        <div style="margin-top:8px; background:#fffaf2; border:1px solid #ffe0b8; border-radius:11px; padding:10px 12px; display:flex; align-items:center; gap:10px;">
+          <div style="width:30px; height:30px; border-radius:50%; background:rgba(255,59,48,0.12); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <span style="width:8px; height:8px; border-radius:50%; background:#ff3b30; animation:pulseDot 1.8s infinite;"></span>
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:11.5px; font-weight:600; color:#1d1d1f; letter-spacing:-0.01em;">바게트만 −42% · 한산 감지</div>
+            <div style="font-size:10px; color:#86868b; margin-top:1px;">평소 목요일 오후 평균 대비 · 방금 전</div>
+          </div>
+          <a href="#ai-studio" style="font-size:11px; color:#0a84ff; font-weight:600; flex-shrink:0; text-decoration:none;">처리 ›</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- 2. PROBLEM                                                    -->
+    <!-- =========================================================== -->
+    <section style="background:#fff; padding:60px 28px 48px;">
+      <div style="font-size:11.5px; color:#86868b; font-weight:600; letter-spacing:0.18em; text-transform:uppercase;">The Problem</div>
+      <h2 style="margin:14px 0 0; font-size:32px; line-height:1.08; letter-spacing:-0.03em; font-weight:700;">
+        마케팅까지 챙길<br>시간은,<br>
+        <span style="color:#a1a1a6;">없으니까.</span>
+      </h2>
+      <p style="margin:18px 0 28px; font-size:14.5px; line-height:1.55; color:#3a3a3c;">
+        소상공인·1인 가게엔 마케팅 담당자가 없습니다. 사장님이 굽고, 팔고, 청소하고, 인스타까지.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="background:#f5f5f7; border-radius:18px; padding:18px 20px;">
+          <div style="display:flex; align-items:center; gap:8px; font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;">
+            <span style="width:5px; height:5px; border-radius:50%; background:#1d1d1f;"></span> 폐기
+          </div>
+          <div style="margin-top:6px; font-size:15.5px; font-weight:600; letter-spacing:-0.02em;">매일 30분, 감으로 굽는 양을 정한다.</div>
+          <div style="margin-top:3px; font-size:12.5px; color:#6e6e73; line-height:1.5;">많이 구우면 폐기, 적게 구우면 오후 품절.</div>
+        </div>
+        <div style="background:#f5f5f7; border-radius:18px; padding:18px 20px;">
+          <div style="display:flex; align-items:center; gap:8px; font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;">
+            <span style="width:5px; height:5px; border-radius:50%; background:#1d1d1f;"></span> 한산 시간
+          </div>
+          <div style="margin-top:6px; font-size:15.5px; font-weight:600; letter-spacing:-0.02em;">화요일 오후 3시, 손님이 끊긴다.</div>
+          <div style="margin-top:3px; font-size:12.5px; color:#6e6e73; line-height:1.5;">그 시간을 채울 방법을 모른다.</div>
+        </div>
+        <div style="background:#f5f5f7; border-radius:18px; padding:18px 20px;">
+          <div style="display:flex; align-items:center; gap:8px; font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;">
+            <span style="width:5px; height:5px; border-radius:50%; background:#1d1d1f;"></span> 콘텐츠
+          </div>
+          <div style="margin-top:6px; font-size:15.5px; font-weight:600; letter-spacing:-0.02em;">인스타 문구를 30분째 고치고 있다.</div>
+          <div style="margin-top:3px; font-size:12.5px; color:#6e6e73; line-height:1.5;">결국 어제 쓴 문구를 그대로 복붙한다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- 2.5  LIVE FORECASTER — weather x day x demand                 -->
+    <!-- =========================================================== -->
+    <section style="background:linear-gradient(180deg,#fbfbfd 0%,#f5f5f7 100%); padding:60px 0 56px; border-top:1px solid rgba(0,0,0,0.04);">
+      <div style="padding:0 28px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="display:inline-flex; align-items:center; gap:4px; padding:4px 9px; background:#1d1d1f; color:#fff; border-radius:980px; font-size:10px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;">
+            <span style="width:5px; height:5px; border-radius:50%; background:#34c759; animation:pulseDot 1.8s infinite;"></span> Live
+          </div>
+          <div style="font-size:11.5px; color:#86868b; font-weight:600; letter-spacing:0.18em; text-transform:uppercase;">Forecaster</div>
+        </div>
+        <h2 style="margin:14px 0 6px; font-size:32px; line-height:1.05; letter-spacing:-0.03em; font-weight:700;">
+          Wingman은<br>날씨까지 봅니다.
+        </h2>
+        <p style="margin:14px 0 22px; font-size:14.5px; line-height:1.55; color:#3a3a3c;">
+          탭해서 바꿔보세요. 막대가 즉시 움직입니다.
+        </p>
+      </div>
+
+      <div style="margin:0 16px; background:#fff; border:1px solid rgba(0,0,0,0.06); border-radius:24px; padding:20px; box-shadow:0 8px 24px -10px rgba(0,0,0,0.08);">
+
+        <div style="font-size:10.5px; color:#86868b; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:10px;">오늘 날씨</div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+          <button id="wBtnSun" data-weather="sun">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+              <circle cx="16" cy="16" r="5"></circle>
+              <path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.3 6.3l2.1 2.1M23.6 23.6l2.1 2.1M6.3 25.7l2.1-2.1M23.6 8.4l2.1-2.1"></path>
+            </svg>
+            <div style="margin-top:5px; font-size:11px; font-weight:600;">맑음</div>
+            <div style="font-size:10px; opacity:0.7;">26°</div>
+          </button>
+          <button id="wBtnCloud" data-weather="cloud">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+              <path d="M24 18a5 5 0 0 0-9-3 6 6 0 1 0-5 9h13a4 4 0 0 0 1-6z"></path>
+            </svg>
+            <div style="margin-top:5px; font-size:11px; font-weight:600;">흐림</div>
+            <div style="font-size:10px; opacity:0.7;">22°</div>
+          </button>
+          <button id="wBtnRain" data-weather="rain">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+              <path d="M24 14a5 5 0 0 0-9-3 6 6 0 1 0-5 9h13a4 4 0 0 0 1-6z"></path>
+              <path d="M10 24l-1 3M16 24l-1 3M22 24l-1 3"></path>
+            </svg>
+            <div style="margin-top:5px; font-size:11px; font-weight:600;">비</div>
+            <div style="font-size:10px; opacity:0.7;">19°</div>
+          </button>
+        </div>
+
+        <div style="font-size:10.5px; color:#86868b; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; margin:16px 0 10px;">요일</div>
+        <div id="dayChips" style="display:grid; grid-template-columns:repeat(7,1fr); gap:5px;"></div>
+
+        <div style="margin-top:18px; padding:16px 16px 18px; background:linear-gradient(180deg,#fafafc 0%,#f5f5f7 100%); border-radius:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:11.5px; color:#86868b; font-weight:600; letter-spacing:0.04em;">오늘 추천 생산량</div>
+            <div style="font-size:10.5px; color:#0a84ff; font-weight:600; background:rgba(10,132,255,0.1); padding:3px 8px; border-radius:8px;">실시간</div>
+          </div>
+          <div id="forecastList" style="margin-top:14px; display:flex; flex-direction:column; gap:11px;"></div>
+        </div>
+
+        <div style="margin-top:12px; padding:14px 16px; background:#1d1d1f; color:#fff; border-radius:16px; display:flex; align-items:center; gap:14px;">
+          <div style="flex:1;">
+            <div style="font-size:10.5px; color:#a1a1a6; font-weight:600; letter-spacing:0.04em;">예상 매출</div>
+            <div id="forecastRevenue" style="margin-top:3px; font-size:22px; font-weight:700; letter-spacing:-0.025em; line-height:1;">약 36만원</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:10.5px; color:#a1a1a6;">평소 대비</div>
+            <div id="forecastDelta" style="margin-top:3px; font-size:16px; font-weight:700;">+0%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- 3.  AI STUDIO — caption generator                             -->
+    <!-- =========================================================== -->
+    <section id="ai-studio" style="background:linear-gradient(180deg,#f6f6f8 0%,#fbfbfd 100%); padding:60px 0 56px; border-top:1px solid rgba(0,0,0,0.04);">
+      <div style="padding:0 28px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="display:inline-flex; align-items:center; gap:4px; padding:4px 9px; background:#1d1d1f; color:#fff; border-radius:980px; font-size:10px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;">
+            <span style="width:5px; height:5px; border-radius:50%; background:#34c759; animation:pulseDot 1.8s infinite;"></span> Live
+          </div>
+          <div style="font-size:11.5px; color:#86868b; font-weight:600; letter-spacing:0.18em; text-transform:uppercase;">AI Studio</div>
+        </div>
+        <h2 style="margin:14px 0 6px; font-size:32px; line-height:1.05; letter-spacing:-0.03em; font-weight:700;">
+          탭만 하면,<br>AI가 씁니다.
+        </h2>
+        <p style="margin:14px 0 22px; font-size:14.5px; line-height:1.55; color:#3a3a3c;">
+          빵·상황·할인을 골라 <b style="color:#1d1d1f;">생성</b>을 눌러보세요.
+        </p>
+      </div>
+
+      <!-- studio panel -->
+      <div style="margin:0 16px; background:#fff; border:1px solid rgba(0,0,0,0.06); border-radius:24px; padding:20px; box-shadow:0 8px 24px -10px rgba(0,0,0,0.1);">
+
+        <div style="font-size:10.5px; color:#86868b; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:8px;">주제 빵</div>
+        <div id="breadChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+
+        <div style="font-size:10.5px; color:#86868b; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; margin:16px 0 8px;">상황</div>
+        <div id="situationChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px;">
+          <div>
+            <div style="font-size:10.5px; color:#86868b; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:8px;">할인</div>
+            <div id="discountChips" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
+          </div>
+          <div>
+            <div style="font-size:10.5px; color:#86868b; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:8px;">말투</div>
+            <div id="toneChips" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
+          </div>
+        </div>
+
+        <!-- generate button -->
+        <button id="generateBtn">✨ Wingman AI로 생성하기</button>
+
+        <!-- error -->
+        <div id="aiErrorBox" style="margin-top:14px; padding:12px 14px; background:#ffe5e3; border-radius:11px; font-size:12.5px; color:#c03128; line-height:1.5; display:none;"></div>
+
+        <!-- result preview (Instagram post mockup) -->
+        <div style="margin-top:18px; background:#fbfbfd; border:1px solid rgba(0,0,0,0.06); border-radius:18px; overflow:hidden;">
+          <div style="display:flex; align-items:center; gap:9px; padding:11px 14px; border-bottom:1px solid rgba(0,0,0,0.04);">
+            <div style="width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af); padding:1.5px; display:flex; align-items:center; justify-content:center;">
+              <div style="width:100%; height:100%; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700;">O</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:12px; font-weight:600;">oven_mangwon</div>
+              <div style="font-size:10px; color:#86868b;">망원동 · <span id="aiTimestamp">방금 전</span></div>
+            </div>
+            <span style="font-size:14px; color:#86868b;">⋯</span>
+          </div>
+
+          <div style="aspect-ratio:1/1; background:linear-gradient(135deg,#f5e6c8 0%,#e8c896 60%,#c89a5a 100%); position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+            <svg width="78%" height="38%" viewBox="0 0 200 60" style="position:absolute; left:11%; top:31%;">
+              <ellipse cx="100" cy="32" rx="92" ry="22" fill="#8a5a2b" opacity="0.18"/>
+              <ellipse cx="100" cy="30" rx="88" ry="19" fill="#d9a86a"/>
+              <ellipse cx="100" cy="28" rx="86" ry="17" fill="#e8be84"/>
+              <g stroke="#8a5a2b" stroke-width="1.4" stroke-linecap="round" opacity="0.55">
+                <path d="M40 22 L52 34"/><path d="M70 19 L82 33"/><path d="M100 18 L112 32"/><path d="M130 19 L142 33"/><path d="M160 22 L172 34"/>
+              </g>
+            </svg>
+            <div id="discountSticker" style="position:absolute; top:14px; right:14px; background:#1d1d1f; color:#fff; padding:7px 12px; border-radius:980px; font-size:11px; font-weight:700; letter-spacing:-0.01em;">−20%</div>
+            <div id="aiLoadingOverlay" style="position:absolute; inset:0; background:rgba(255,255,255,0.7); backdrop-filter:blur(4px); display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px;">
+              <div style="width:32px; height:32px; border-radius:50%; border:2.5px solid rgba(29,29,31,0.12); border-top-color:#1d1d1f; animation:spin 0.8s linear infinite;"></div>
+              <div style="font-size:11.5px; color:#1d1d1f; font-weight:500;">AI가 캡션을 쓰는 중…</div>
+            </div>
+          </div>
+
+          <div style="padding:13px 16px 16px;">
+            <div id="aiHeadline" style="font-size:14px; font-weight:700; letter-spacing:-0.015em; line-height:1.3; color:#1d1d1f;"></div>
+            <div id="aiCaption" style="margin-top:8px; font-size:12.5px; color:#1d1d1f; line-height:1.6; white-space:pre-wrap;"></div>
+            <div id="aiHashtags" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:5px;"></div>
+            <div id="aiGeneratedBadge" style="margin-top:12px; padding:8px 11px; background:#e4f5ea; border-radius:9px; font-size:10.5px; color:#0a7a3c; font-weight:600; display:none; align-items:center; gap:6px;">
+              <span style="width:14px; height:14px; border-radius:50%; background:#0a7a3c; color:#fff; display:flex; align-items:center; justify-content:center; font-size:8px;">✓</span>
+              Wingman AI · 방금 생성됨
+            </div>
+          </div>
+        </div>
+
+        <!-- post bar -->
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button id="regenBtn" style="flex:1; background:#f5f5f7; color:#1d1d1f; border:none; border-radius:980px; padding:11px; font-size:12.5px; font-weight:500; cursor:pointer; font-family:inherit;">↻ 다시 만들기</button>
+          <button style="flex:1.3; background:linear-gradient(135deg,#f58529 0%,#dd2a7b 55%,#8134af 100%); color:#fff; border:none; border-radius:980px; padding:11px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit;">인스타에 올리기 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- 4. THREE CAPABILITIES — tab switcher                          -->
+    <!-- =========================================================== -->
+    <section style="background:#fff; padding:60px 0 56px;">
+      <div style="padding:0 28px;">
+        <div style="font-size:11.5px; color:#86868b; font-weight:600; letter-spacing:0.18em; text-transform:uppercase;">Three Capabilities</div>
+        <h2 style="margin:14px 0 6px; font-size:32px; line-height:1.05; letter-spacing:-0.03em; font-weight:700;">
+          세 가지가<br>하나의 화면에.
+        </h2>
+        <p style="margin:14px 0 20px; font-size:14.5px; line-height:1.55; color:#3a3a3c;">
+          탭해서 사장님 화면을 살펴보세요.
+        </p>
+      </div>
+
+      <div style="padding:0 28px;">
+        <div style="display:flex; background:#ececf0; padding:3px; border-radius:12px;">
+          <button id="tabDetect" data-cap="detect">① 감지</button>
+          <button id="tabAction" data-cap="action">② 액션</button>
+          <button id="tabMeasure" data-cap="measure">③ 학습</button>
+        </div>
+      </div>
+
+      <div style="margin:16px 16px 0; background:#fbfbfd; border:1px solid rgba(0,0,0,0.06); border-radius:24px; padding:20px; min-height:380px;">
+
+        <!-- DETECT -->
+        <div id="capDetect" data-cap-panel="detect">
+          <div style="animation:fadeUp 0.35s ease;">
+            <div style="font-size:11px; color:#86868b; font-weight:600; letter-spacing:0.14em; text-transform:uppercase;">01 · 실시간 이상감지</div>
+            <h3 style="margin:8px 0 6px; font-size:22px; line-height:1.15; letter-spacing:-0.025em; font-weight:700;">평소와 다르면, 즉시.</h3>
+            <p style="margin:0 0 16px; font-size:13px; color:#6e6e73; line-height:1.55;">같은 요일·시각 평균과 실시간 비교. 품목 단위로.</p>
+
+            <div style="background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:14px; overflow:hidden;">
+              <div style="padding:9px 12px; display:grid; grid-template-columns:60px 1fr 64px; gap:10px; font-size:10px; color:#86868b; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; background:#f5f5f7;">
+                <span>품목</span><span>시간대별 추이</span><span style="text-align:center;">상태</span>
+              </div>
+              <div style="padding:10px 12px; display:grid; grid-template-columns:60px 1fr 64px; align-items:center; gap:10px; border-top:1px solid rgba(0,0,0,0.04);">
+                <div style="font-size:12.5px; font-weight:600;">소금빵</div>
+                <svg width="100%" height="22" viewBox="0 0 160 22"><polyline points="0,18 20,16 40,12 60,6 80,4 100,8 120,11 140,9 160,13" fill="none" stroke="#0a84ff" stroke-width="1.6"/></svg>
+                <span style="font-size:10px; background:#e4f5ea; color:#0a7a3c; padding:3px 7px; border-radius:8px; font-weight:600; text-align:center;">정상</span>
+              </div>
+              <div style="padding:10px 12px; display:grid; grid-template-columns:60px 1fr 64px; align-items:center; gap:10px; border-top:1px solid rgba(0,0,0,0.04);">
+                <div style="font-size:12.5px; font-weight:600;">크루아상</div>
+                <svg width="100%" height="22" viewBox="0 0 160 22"><polyline points="0,14 20,4 40,2 60,5 80,10 100,14 120,16 140,17 160,18" fill="none" stroke="#0a84ff" stroke-width="1.6"/></svg>
+                <span style="font-size:10px; background:#e4f5ea; color:#0a7a3c; padding:3px 7px; border-radius:8px; font-weight:600; text-align:center;">정상</span>
+              </div>
+              <div style="padding:10px 12px; display:grid; grid-template-columns:60px 1fr 64px; align-items:center; gap:10px; border-top:1px solid rgba(0,0,0,0.04); background:#fffaf2;">
+                <div style="font-size:12.5px; font-weight:600;">바게트</div>
+                <svg width="100%" height="22" viewBox="0 0 160 22">
+                  <polyline points="0,5 20,6 40,5 60,6 80,7 100,8 120,9 140,10 160,11" fill="none" stroke="#c7c7cc" stroke-width="1.2" stroke-dasharray="3 2"/>
+                  <polyline points="0,8 20,10 40,12 60,14 80,16 100,17 120,18 140,18 160,19" fill="none" stroke="#ff3b30" stroke-width="1.8"/>
+                </svg>
+                <span style="font-size:10px; background:#ffe5e3; color:#c03128; padding:3px 7px; border-radius:8px; font-weight:600; text-align:center;">−42%</span>
+              </div>
+              <div style="padding:10px 12px; display:grid; grid-template-columns:60px 1fr 64px; align-items:center; gap:10px; border-top:1px solid rgba(0,0,0,0.04); background:#fffaf2;">
+                <div style="font-size:12.5px; font-weight:600;">통밀빵</div>
+                <svg width="100%" height="22" viewBox="0 0 160 22"><polyline points="0,12 20,12 40,13 60,14 80,15 100,16 120,17 140,17 160,18" fill="none" stroke="#ff9500" stroke-width="1.6"/></svg>
+                <span style="font-size:10px; background:#fff3e0; color:#9a5b00; padding:3px 7px; border-radius:8px; font-weight:600; text-align:center;">과잉</span>
+              </div>
+            </div>
+            <div style="margin-top:12px; font-size:12px; color:#86868b; line-height:1.5;">7개 품목 중 <b style="color:#1d1d1f;">2건 이상감지</b> · 동일 요일 4주 평균 기준</div>
+          </div>
+        </div>
+
+        <!-- ACTION -->
+        <div id="capAction" data-cap-panel="action" style="display:none;">
+          <div style="animation:fadeUp 0.35s ease;">
+            <div style="font-size:11px; color:#86868b; font-weight:600; letter-spacing:0.14em; text-transform:uppercase;">02 · AI 액션 생성</div>
+            <h3 style="margin:8px 0 6px; font-size:22px; line-height:1.15; letter-spacing:-0.025em; font-weight:700;">인스타·A4 두 가지로.</h3>
+            <p style="margin:0 0 16px; font-size:13px; color:#6e6e73; line-height:1.55;">한 번 생성하면 온라인·오프라인 동시에.</p>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div style="background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:14px; overflow:hidden;">
+                <div style="padding:7px 10px; font-size:10px; font-weight:600; background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af); color:#fff;">인스타그램</div>
+                <div style="aspect-ratio:1/1; background:linear-gradient(135deg,#f5e6c8,#c89a5a); position:relative;">
+                  <div style="position:absolute; top:8px; right:8px; background:#1d1d1f; color:#fff; padding:4px 9px; border-radius:980px; font-size:9px; font-weight:700;">−20%</div>
+                </div>
+                <div style="padding:8px 10px; font-size:10px; color:#1d1d1f; line-height:1.5;">오후 3–6시 한정<br>바게트 20% 할인</div>
+              </div>
+              <div style="background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:14px; overflow:hidden;">
+                <div style="padding:7px 10px; font-size:10px; font-weight:600; background:linear-gradient(135deg,#ff9500,#ff3b30); color:#fff;">A4 팝카드</div>
+                <div style="aspect-ratio:1/1.414; background:#fff; padding:10px; display:flex; flex-direction:column;">
+                  <div style="display:inline-flex; align-self:flex-start; background:#1d1d1f; color:#fff; padding:3px 7px; border-radius:980px; font-size:7.5px; font-weight:700;">오늘만!</div>
+                  <div style="margin-top:8px; font-size:14px; font-weight:800; line-height:1.05; letter-spacing:-0.02em;">바게트<br>20%<br><span style="color:#ff3b30;">할인</span></div>
+                  <div style="margin-top:auto; font-size:7.5px; color:#86868b;">@oven_mangwon</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:14px; padding:11px 13px; background:#f5f5f7; border-radius:11px; font-size:12px; color:#3a3a3c; line-height:1.55;">
+              한 줄 선택만 하면 <b style="color:#1d1d1f;">문구·할인폭·타깃·해시태그</b>까지 한 번에. 직접 수정도 가능합니다.
+            </div>
+          </div>
+        </div>
+
+        <!-- MEASURE -->
+        <div id="capMeasure" data-cap-panel="measure" style="display:none;">
+          <div style="animation:fadeUp 0.35s ease;">
+            <div style="font-size:11px; color:#86868b; font-weight:600; letter-spacing:0.14em; text-transform:uppercase;">03 · 효과측정 & 재학습</div>
+            <h3 style="margin:8px 0 6px; font-size:22px; line-height:1.15; letter-spacing:-0.025em; font-weight:700;">결과는 추측이 아니라 숫자로.</h3>
+            <p style="margin:0 0 16px; font-size:13px; color:#6e6e73; line-height:1.55;">발송 후 매출 변화를 자동 추적합니다.</p>
+
+            <div style="background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:14px; padding:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <div style="font-size:12.5px; font-weight:600;">바게트 · 캠페인 발송 후</div>
+                <div style="font-size:11px; color:#0a7a3c; background:#e4f5ea; padding:2px 8px; border-radius:8px; font-weight:600;">+87%</div>
+              </div>
+              <svg width="100%" height="80" viewBox="0 0 320 80" style="margin-top:10px;">
+                <defs>
+                  <linearGradient id="afterGrad2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.25"/>
+                    <stop offset="100%" stop-color="#0a84ff" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <polyline points="0,52 40,55 80,58 120,60 160,62 200,64 240,66 280,68 320,70" fill="none" stroke="#c7c7cc" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="140" y1="0" x2="140" y2="80" stroke="#1d1d1f" stroke-width="1" stroke-dasharray="2 3" opacity="0.35"/>
+                <path d="M0,52 L40,55 L80,58 L120,60 L140,55 L160,42 L200,28 L240,18 L280,12 L320,8 L320,80 L0,80 Z" fill="url(#afterGrad2)"/>
+                <polyline points="0,52 40,55 80,58 120,60 140,55 160,42 200,28 240,18 280,12 320,8" fill="none" stroke="#0a84ff" stroke-width="2"/>
+              </svg>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                <div style="background:#f5f5f7; border-radius:10px; padding:8px 10px;">
+                  <div style="font-size:10px; color:#86868b;">발송 전</div>
+                  <div style="margin-top:2px; font-size:14px; font-weight:700; letter-spacing:-0.02em;">3.2<span style="font-size:10px; color:#86868b;">개/시간</span></div>
+                </div>
+                <div style="background:#f5f5f7; border-radius:10px; padding:8px 10px;">
+                  <div style="font-size:10px; color:#86868b;">발송 후</div>
+                  <div style="margin-top:2px; font-size:14px; font-weight:700; letter-spacing:-0.02em; color:#0a7a3c;">6.0<span style="font-size:10px; color:#86868b;">개/시간</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px; padding:11px 13px; background:#f5f5f7; border-radius:11px; font-size:12px; color:#3a3a3c; line-height:1.55;">
+              "목요일 오후 바게트 −20%" 패턴은 <b style="color:#1d1d1f;">학습됨</b>. 다음 유사 이상감지 때 자동 추천 우선순위가 올라갑니다.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- 5. SCENARIO PLAYER — 6 steps with auto-play                   -->
+    <!-- =========================================================== -->
+    <section style="background:#fbfbfd; padding:60px 0 56px; border-top:1px solid rgba(0,0,0,0.04);">
+      <div style="padding:0 28px;">
+        <div style="font-size:11.5px; color:#86868b; font-weight:600; letter-spacing:0.18em; text-transform:uppercase;">The Loop · 망원동 베이커리</div>
+        <h2 style="margin:14px 0 6px; font-size:32px; line-height:1.05; letter-spacing:-0.03em; font-weight:700;">
+          18분 안에<br>일어나는 일.
+        </h2>
+        <p style="margin:14px 0 0; font-size:14.5px; line-height:1.55; color:#3a3a3c;">
+          ▶ 자동재생을 누르거나, 단계를 직접 탭하세요.
+        </p>
+      </div>
+
+      <div style="padding:24px 0 6px; display:flex; justify-content:center;">
+        <div style="position:relative; width:300px; height:300px;">
+          <svg viewBox="0 0 300 300" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;">
+            <defs>
+              <linearGradient id="loopGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#5ac8fa"></stop>
+                <stop offset="50%" stop-color="#0a84ff"></stop>
+                <stop offset="100%" stop-color="#bf5af2"></stop>
+              </linearGradient>
+            </defs>
+            <circle cx="150" cy="150" r="108" fill="none" stroke="#ececf0" stroke-width="2"></circle>
+            <circle id="loopProgress" cx="150" cy="150" r="108" fill="none" stroke="url(#loopGrad)" stroke-width="4" stroke-linecap="round"
+                    stroke-dasharray="113.10 678.58"
+                    transform="rotate(-90 150 150)"
+                    style="transition:stroke-dasharray 0.6s cubic-bezier(0.2,0.8,0.2,1);"></circle>
+            <circle cx="150" cy="150" r="56" fill="#1d1d1f"></circle>
+            <circle cx="150" cy="150" r="56" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"></circle>
+          </svg>
+
+          <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:#fff; text-align:center; pointer-events:none; width:110px;">
+            <div style="font-family:'Inter',sans-serif; font-style:italic; font-weight:900; font-size:14px; letter-spacing:-0.01em;">Wingman</div>
+            <div style="margin-top:6px; font-size:9px; color:#a1a1a6; letter-spacing:0.16em; text-transform:uppercase;">step <span id="stepNumDisplay">01</span> / 6</div>
+          </div>
+
+          <div style="position:absolute; top:42px; left:150px; transform:translate(-50%,-50%);"><button class="stepDot" data-step="0"><span style="font-size:8.5px; opacity:0.55; font-weight:600; line-height:1;">01</span><span style="font-size:11px; font-weight:700; line-height:1.2; margin-top:2px;">감지</span></button></div>
+          <div style="position:absolute; top:96px; left:244px; transform:translate(-50%,-50%);"><button class="stepDot" data-step="1"><span style="font-size:8.5px; opacity:0.55; font-weight:600; line-height:1;">02</span><span style="font-size:11px; font-weight:700; line-height:1.2; margin-top:2px;">생성</span></button></div>
+          <div style="position:absolute; top:204px; left:244px; transform:translate(-50%,-50%);"><button class="stepDot" data-step="2"><span style="font-size:8.5px; opacity:0.55; font-weight:600; line-height:1;">03</span><span style="font-size:11px; font-weight:700; line-height:1.2; margin-top:2px;">승인</span></button></div>
+          <div style="position:absolute; top:258px; left:150px; transform:translate(-50%,-50%);"><button class="stepDot" data-step="3"><span style="font-size:8.5px; opacity:0.55; font-weight:600; line-height:1;">04</span><span style="font-size:11px; font-weight:700; line-height:1.2; margin-top:2px;">발송</span></button></div>
+          <div style="position:absolute; top:204px; left:56px; transform:translate(-50%,-50%);"><button class="stepDot" data-step="4"><span style="font-size:8.5px; opacity:0.55; font-weight:600; line-height:1;">05</span><span style="font-size:11px; font-weight:700; line-height:1.2; margin-top:2px;">측정</span></button></div>
+          <div style="position:absolute; top:96px; left:56px; transform:translate(-50%,-50%);"><button class="stepDot" data-step="5"><span style="font-size:8.5px; opacity:0.55; font-weight:600; line-height:1;">06</span><span style="font-size:11px; font-weight:700; line-height:1.2; margin-top:2px;">학습</span></button></div>
+        </div>
+      </div>
+
+      <div style="margin:14px 16px 12px; background:#fff; border:1px solid rgba(0,0,0,0.06); border-radius:24px; padding:20px; min-height:340px; position:relative; overflow:hidden;">
+        <div style="position:absolute; top:0; left:0; right:0; height:3px; background:#ececf0;">
+          <div id="scenarioProgressBar" style="height:100%; background:#1d1d1f; width:16.66%; transition:width 0.5s ease;"></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div id="scenarioEyebrow" style="font-size:11px; color:#86868b; font-weight:600; letter-spacing:0.14em; text-transform:uppercase;">01 · 이상감지</div>
+          <span style="font-size:11px; color:#0a84ff; font-weight:600; background:rgba(10,132,255,0.08); padding:2px 7px; border-radius:6px;">오후 <span id="scenarioTime">2시 14분</span></span>
+        </div>
+        <h3 id="scenarioTitle" style="margin:8px 0 16px; font-size:22px; line-height:1.2; letter-spacing:-0.025em; font-weight:700;">평소와 다르면, 즉시 알아챕니다.</h3>
+
+        <!-- step 0 -->
+        <div class="scStep" data-step="0">
+          <div style="animation:fadeUp 0.35s ease;">
+            <div style="background:#fbfbfd; border:1px solid rgba(0,0,0,0.05); border-radius:14px; padding:14px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div style="width:32px; height:32px; border-radius:50%; background:rgba(255,59,48,0.12); display:flex; align-items:center; justify-content:center;">
+                  <span style="width:10px; height:10px; border-radius:50%; background:#ff3b30; animation:pulseDot 1.6s infinite;"></span>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-size:13px; font-weight:600;">바게트만 −42% · 한산 감지</div>
+                  <div style="font-size:11px; color:#86868b;">평소 목요일 오후 평균 대비</div>
+                </div>
+              </div>
+              <svg width="100%" height="50" viewBox="0 0 320 50" style="margin-top:12px;">
+                <polyline points="0,12 40,14 80,12 120,14 160,16 200,18 240,20 280,22 320,24" fill="none" stroke="#c7c7cc" stroke-width="1.4" stroke-dasharray="3 3"/>
+                <polyline points="0,18 40,22 80,26 120,30 160,34 200,38 240,40 280,42 320,43" fill="none" stroke="#ff3b30" stroke-width="2"/>
+                <circle cx="320" cy="43" r="4" fill="#ff3b30"/>
+              </svg>
+            </div>
+            <div style="margin-top:12px; font-size:12.5px; color:#3a3a3c; line-height:1.55;">Wingman이 POS를 24시간 지켜봅니다. <b>평소와 다른 패턴</b>이 감지되면 즉시 알립니다.</div>
+          </div>
+        </div>
+
+        <!-- step 1 -->
+        <div class="scStep" data-step="1" style="display:none;">
+          <div style="animation:fadeUp 0.35s ease;">
+            <div style="background:#fbfbfd; border:1px solid rgba(0,0,0,0.05); border-radius:14px; padding:14px;">
+              <div style="display:flex; align-items:center; gap:8px; font-size:11px; color:#86868b;">
+                <div style="display:flex; gap:3px;">
+                  <span style="width:5px; height:5px; border-radius:50%; background:#1d1d1f; animation:pulseDot 1s infinite;"></span>
+                  <span style="width:5px; height:5px; border-radius:50%; background:#1d1d1f; animation:pulseDot 1s infinite 0.2s;"></span>
+                  <span style="width:5px; height:5px; border-radius:50%; background:#1d1d1f; animation:pulseDot 1s infinite 0.4s;"></span>
+                </div>
+                AI가 캠페인 초안을 만드는 중…
+              </div>
+              <div style="margin-top:12px; padding:14px; background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:11px;">
+                <div style="font-size:10px; color:#86868b; font-weight:600; letter-spacing:0.08em; text-transform:uppercase;">생성된 캠페인</div>
+                <div style="margin-top:8px; font-size:14px; font-weight:700; letter-spacing:-0.015em; line-height:1.3;">오늘만 바게트 20% 할인 · 오후 3–6시</div>
+                <div style="margin-top:6px; font-size:12px; color:#3a3a3c; line-height:1.55;">오늘 새벽 갓 구운 바게트가 아직 따끈해요. 단골 여러분께만 살짝 모실게요.</div>
+                <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:5px;">
+                  <span style="font-size:10px; color:#0a84ff; background:rgba(10,132,255,0.08); padding:3px 7px; border-radius:6px;">#망원동베이커리</span>
+                  <span style="font-size:10px; color:#0a84ff; background:rgba(10,132,255,0.08); padding:3px 7px; border-radius:6px;">#바게트</span>
+                  <span style="font-size:10px; color:#0a84ff; background:rgba(10,132,255,0.08); padding:3px 7px; border-radius:6px;">#단골이벤트</span>
+                </div>
+              </div>
+              <div style="margin-top:10px; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:10px;">
+                <div style="padding:8px; background:#f5f5f7; border-radius:9px;"><div style="color:#86868b;">할인</div><div style="font-weight:700; margin-top:2px;">20%</div></div>
+                <div style="padding:8px; background:#f5f5f7; border-radius:9px;"><div style="color:#86868b;">타깃</div><div style="font-weight:700; margin-top:2px;">단골 87</div></div>
+                <div style="padding:8px; background:#f5f5f7; border-radius:9px;"><div style="color:#86868b;">채널</div><div style="font-weight:700; margin-top:2px;">인스타·A4</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- step 2 -->
+        <div class="scStep" data-step="2" style="display:none;">
+          <div style="animation:fadeUp 0.35s ease;">
+            <div style="background:#fbfbfd; border:1px solid rgba(0,0,0,0.05); border-radius:14px; padding:16px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div style="width:32px; height:32px; border-radius:50%; background:#1d1d1f; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:12px;">김</div>
+                <div style="flex:1;">
+                  <div style="font-size:13px; font-weight:600;">김도현 사장</div>
+                  <div style="font-size:11px; color:#86868b;">베이커리 오븐</div>
+                </div>
+              </div>
+              <div style="margin-top:12px; padding:13px; background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:11px; font-size:12.5px; line-height:1.55; color:#1d1d1f;">
+                "오늘 새벽 갓 구운 바게트가 아직 따끈해요. 단골 여러분께만 살짝, 오후 3–6시 20% 할인으로 모실게요."
+              </div>
+              <div style="margin-top:14px; display:flex; gap:8px;">
+                <button style="flex:1; background:#f5f5f7; color:#1d1d1f; border:none; border-radius:980px; padding:11px; font-size:12.5px; font-weight:500; font-family:inherit; cursor:pointer;">수정</button>
+                <button style="flex:1.3; background:#1d1d1f; color:#fff; border:none; border-radius:980px; padding:11px; font-size:12.5px; font-weight:600; font-family:inherit; cursor:pointer; box-shadow:0 0 0 4px rgba(29,29,31,0.08);">✓ 승인 후 발송</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- step 3 -->
+        <div class="scStep" data-step="3" style="display:none;">
+          <div style="animation:fadeUp 0.35s ease;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div style="background:#fbfbfd; border:1px solid rgba(0,0,0,0.05); border-radius:14px; overflow:hidden;">
+                <div style="padding:8px 10px; font-size:10px; font-weight:600; background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af); color:#fff;">인스타그램</div>
+                <div style="aspect-ratio:1/1; background:linear-gradient(135deg,#f5e6c8,#c89a5a); position:relative;">
+                  <div style="position:absolute; top:8px; right:8px; background:#1d1d1f; color:#fff; padding:4px 8px; border-radius:980px; font-size:9px; font-weight:700;">−20%</div>
+                </div>
+                <div style="padding:8px 10px; font-size:10px; color:#0a7a3c; font-weight:600;">✓ 게시 완료</div>
+              </div>
+              <div style="background:#fbfbfd; border:1px solid rgba(0,0,0,0.05); border-radius:14px; overflow:hidden;">
+                <div style="padding:8px 10px; font-size:10px; font-weight:600; background:linear-gradient(135deg,#ff9500,#ff3b30); color:#fff;">A4 팝카드</div>
+                <div style="aspect-ratio:1/1.414; background:#fff; padding:11px; display:flex; flex-direction:column;">
+                  <div style="display:inline-flex; align-self:flex-start; background:#1d1d1f; color:#fff; padding:3px 7px; border-radius:980px; font-size:8px; font-weight:700;">오늘만!</div>
+                  <div style="margin-top:8px; font-size:14px; font-weight:800; line-height:1.05; letter-spacing:-0.02em;">바게트<br>20% <span style="color:#ff3b30;">할인</span></div>
+                  <div style="margin-top:auto; font-size:8px; color:#86868b;">@oven_mangwon</div>
+                </div>
+                <div style="padding:8px 10px; font-size:10px; color:#0a7a3c; font-weight:600;">✓ PDF 출력</div>
+              </div>
+            </div>
+            <div style="margin-top:12px; font-size:12.5px; color:#3a3a3c; line-height:1.55;">온라인은 <b>단골 87명</b>에게 푸시. 오프라인은 카운터에 출력해 붙입니다. 동시에.</div>
+          </div>
+        </div>
+
+        <!-- step 4 -->
+        <div class="scStep" data-step="4" style="display:none;">
+          <div style="animation:fadeUp 0.35s ease;">
+            <div style="background:#fbfbfd; border:1px solid rgba(0,0,0,0.05); border-radius:14px; padding:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <div style="font-size:12px; font-weight:600;">발송 후 매출</div>
+                <div style="font-size:11px; color:#0a7a3c; background:#e4f5ea; padding:2px 8px; border-radius:8px; font-weight:600;">+87%</div>
+              </div>
+              <svg width="100%" height="70" viewBox="0 0 320 70" style="margin-top:10px;">
+                <defs>
+                  <linearGradient id="upArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#34c759" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#34c759" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <line x1="140" y1="0" x2="140" y2="70" stroke="#1d1d1f" stroke-width="1" stroke-dasharray="2 3" opacity="0.4"/>
+                <path d="M0,52 L40,54 L80,56 L120,58 L140,55 L160,42 L200,28 L240,18 L280,12 L320,8 L320,70 L0,70 Z" fill="url(#upArea)"/>
+                <polyline points="0,52 40,54 80,56 120,58 140,55 160,42 200,28 240,18 280,12 320,8" fill="none" stroke="#34c759" stroke-width="2"/>
+              </svg>
+              <div style="margin-top:8px; padding:10px 12px; background:#e4f5ea; border-radius:10px; font-size:12px; color:#0a7a3c; font-weight:600; display:flex; justify-content:space-between;">
+                <span>방문 단골</span><span>+12명</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- step 5 -->
+        <div class="scStep" data-step="5" style="display:none;">
+          <div style="animation:fadeUp 0.35s ease;">
+            <div style="background:#fbfbfd; border:1px solid rgba(0,0,0,0.05); border-radius:14px; padding:14px;">
+              <div style="font-size:11px; color:#86868b; font-weight:600; letter-spacing:0.08em; text-transform:uppercase;">학습된 패턴</div>
+              <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; align-items:center; gap:10px; padding:10px 12px; background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:11px;">
+                  <div style="width:22px; height:22px; border-radius:50%; background:#0a7a3c; color:#fff; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">↑</div>
+                  <div style="flex:1; font-size:12px;">목요일 오후 바게트 −20% · <b>강화</b></div>
+                  <span style="font-size:10px; color:#0a7a3c; font-weight:600;">+87%</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; padding:10px 12px; background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:11px;">
+                  <div style="width:22px; height:22px; border-radius:50%; background:#0a7a3c; color:#fff; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">↑</div>
+                  <div style="flex:1; font-size:12px;">한산 + 단골 타깃 · <b>강화</b></div>
+                  <span style="font-size:10px; color:#0a7a3c; font-weight:600;">+62%</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; padding:10px 12px; background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:11px;">
+                  <div style="width:22px; height:22px; border-radius:50%; background:#86868b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">↓</div>
+                  <div style="flex:1; font-size:12px; color:#86868b;">월요일 오전 푸시 · <b>축소</b></div>
+                  <span style="font-size:10px; color:#86868b; font-weight:600;">−3%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- play controls -->
+      <div style="padding:0 28px; display:flex; gap:8px; align-items:center;">
+        <button id="playBtn" style="flex:1; background:#1d1d1f; color:#fff; border:none; border-radius:980px; padding:11px; font-size:12.5px; font-weight:500; font-family:inherit; cursor:pointer;">▶  자동 재생</button>
+        <button id="resetBtn" style="background:#f5f5f7; color:#1d1d1f; border:none; border-radius:980px; padding:11px 16px; font-size:12.5px; font-weight:500; font-family:inherit; cursor:pointer;">↺ 처음으로</button>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- 6. PRICING — 3 tiers                                          -->
+    <!-- =========================================================== -->
+    <section style="background:#fff; padding:60px 28px 56px;">
+      <div style="font-size:11.5px; color:#86868b; font-weight:600; letter-spacing:0.18em; text-transform:uppercase;">Pricing</div>
+      <h2 style="margin:14px 0 6px; font-size:32px; line-height:1.05; letter-spacing:-0.03em; font-weight:700;">
+        가벼운 시작,<br>커지는 가치.
+      </h2>
+      <p style="margin:14px 0 22px; font-size:14.5px; line-height:1.55; color:#3a3a3c;">
+        무료로 감지부터. 결제는 자동화부터.
+      </p>
+
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="background:#f5f5f7; border-radius:20px; padding:20px 22px;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <div style="font-size:11.5px; color:#86868b; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;">01 · Free</div>
+            <div style="font-size:18px; font-weight:700; letter-spacing:-0.025em;">₩ 0</div>
+          </div>
+          <div style="margin-top:6px; font-size:17px; font-weight:600; letter-spacing:-0.02em;">이상감지 알림</div>
+          <div style="margin-top:4px; font-size:12.5px; color:#6e6e73; line-height:1.55;">"바게트만 −42%" 같은 알림만. 무료로 끝까지.</div>
+        </div>
+
+        <div style="background:#1d1d1f; color:#fff; border-radius:20px; padding:20px 22px; position:relative;">
+          <div style="position:absolute; top:14px; right:16px; font-size:9.5px; color:#1d1d1f; background:#fff; padding:3px 8px; border-radius:980px; font-weight:700; letter-spacing:0.04em;">RECOMMENDED</div>
+          <div style="font-size:11.5px; color:#a1a1a6; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;">02 · Pro</div>
+          <div style="margin-top:8px; font-size:24px; font-weight:700; letter-spacing:-0.025em;">월 ₩ 33,000</div>
+          <div style="margin-top:4px; font-size:14px; font-weight:600; letter-spacing:-0.015em;">AI 액션 + 자동발송 + 효과측정</div>
+          <div style="margin-top:6px; font-size:12px; color:#a1a1a6; line-height:1.55;">감지부터 발송, 학습까지. 마케팅 인력 없이.</div>
+          <div style="margin-top:14px; display:flex; flex-direction:column; gap:6px; font-size:12px;">
+            <div style="display:flex; gap:8px;"><span style="color:#34c759;">✓</span> 인스타그램·A4 자동 생성</div>
+            <div style="display:flex; gap:8px;"><span style="color:#34c759;">✓</span> 캠페인 효과 자동 추적</div>
+            <div style="display:flex; gap:8px;"><span style="color:#34c759;">✓</span> 가게별 학습 → 점점 정교해짐</div>
+          </div>
+        </div>
+
+        <div style="background:#f5f5f7; border-radius:20px; padding:20px 22px;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <div style="font-size:11.5px; color:#86868b; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;">03 · Insight</div>
+            <div style="font-size:13px; color:#86868b; font-weight:500;">B2B · 조건부</div>
+          </div>
+          <div style="margin-top:6px; font-size:17px; font-weight:600; letter-spacing:-0.02em;">집계 데이터 파트너십</div>
+          <div style="margin-top:4px; font-size:12.5px; color:#6e6e73; line-height:1.55;">"무엇을 했더니 어떻게 됐는지"의 인과 데이터. 가명·집계만.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- 7. TEAM + CLOSING                                              -->
+    <!-- =========================================================== -->
+    <section style="background:#1d1d1f; color:#f5f5f7; padding:60px 28px 56px;">
+      <div style="font-size:11.5px; color:#86868b; font-weight:600; letter-spacing:0.18em; text-transform:uppercase;">Team</div>
+      <h2 style="margin:14px 0 22px; font-size:30px; line-height:1.05; letter-spacing:-0.03em; font-weight:700; color:#fff;">
+        랩실에서 만난<br>세 사람.
+      </h2>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; gap:12px; padding:14px; background:rgba(255,255,255,0.05); border-radius:14px;">
+          <div style="width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#a1a1a6,#1d1d1f); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px;">이</div>
+          <div style="flex:1;"><div style="font-size:14px; font-weight:600;">이태민</div><div style="font-size:11.5px; color:#a1a1a6;">제품 · 데이터 모델링</div></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; padding:14px; background:rgba(255,255,255,0.05); border-radius:14px;">
+          <div style="width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#a1a1a6,#1d1d1f); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px;">성</div>
+          <div style="flex:1;"><div style="font-size:14px; font-weight:600;">성다혜</div><div style="font-size:11.5px; color:#a1a1a6;">디자인 · 사장님 리서치</div></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; padding:14px; background:rgba(255,255,255,0.05); border-radius:14px;">
+          <div style="width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#a1a1a6,#1d1d1f); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px;">심</div>
+          <div style="flex:1;"><div style="font-size:14px; font-weight:600;">심용석</div><div style="font-size:11.5px; color:#a1a1a6;">엔지니어링 · POS 연동</div></div>
+        </div>
+      </div>
+
+      <div style="margin-top:40px; text-align:center;">
+        <img src="wingman_logo.png" alt="Wingman" style="width:54px; height:54px; object-fit:contain; opacity:0.92; display:inline-block;"/>
+        <div style="margin-top:10px; font-family:'Inter',sans-serif; font-style:italic; font-weight:900; font-size:22px; letter-spacing:-0.02em; color:#fff;">Wingman</div>
+        <div style="margin-top:6px; font-size:12px; color:#86868b; letter-spacing:0.04em;">사장님의 옆자리, 옆에서 같이 나는 동료.</div>
+        <div style="margin-top:24px; font-size:10.5px; color:#6e6e73; letter-spacing:0.06em;">Designed in 망원동 · 2026</div>
+      </div>
+    </section>
+
+  </article>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------------
+  //  STATE  (ported from the .dc.html DCLogic component)
+  // ---------------------------------------------------------------
+  const state = {
+    capTab: "detect",
+    step: 0,
+    playing: false,
+    bread: "바게트",
+    situation: "한산 시간 채우기",
+    discount: "20%",
+    tone: "정중하게",
+    aiLoading: false,
+    aiHeadline: "오늘만 바게트 20% 할인",
+    aiCaption: "오늘 새벽 갓 구운 바게트가 아직 따끈해요.\n단골 여러분께만 살짝, 오후 3–6시 20% 할인으로 모실게요.",
+    aiHashtags: ["#망원동베이커리", "#오븐베이커리", "#바게트", "#단골이벤트"],
+    aiError: null,
+    aiHasGenerated: false,
+    aiTimestamp: "방금 전",
+    weather: "sun",
+    day: 3,
+  };
+  let _timer = null;
+  let _regenIndex = 0;
+
+  function setState(patch) { Object.assign(state, patch); render(); }
+  const $ = (id) => document.getElementById(id);
+
+  // ---------------------------------------------------------------
+  //  STYLE STRINGS  (ported verbatim from the component)
+  // ---------------------------------------------------------------
+  const S = {
+    pillActive: "border:none; background:#1d1d1f; color:#fff; padding:7px 13px; border-radius:980px; font-size:11.5px; font-weight:500; cursor:pointer; font-family:inherit; letter-spacing:-0.01em; white-space:nowrap; flex-shrink:0;",
+    pillInactive: "border:1px solid rgba(0,0,0,0.12); background:#fff; color:#3a3a3c; padding:7px 13px; border-radius:980px; font-size:11.5px; font-weight:500; cursor:pointer; font-family:inherit; letter-spacing:-0.01em; white-space:nowrap; flex-shrink:0;",
+    wActive: "border:none; background:#1d1d1f; color:#fff; border-radius:14px; padding:14px 10px; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:all 0.2s; box-shadow:0 6px 18px -6px rgba(29,29,31,0.35);",
+    wInactive: "border:1px solid rgba(0,0,0,0.08); background:#fff; color:#1d1d1f; border-radius:14px; padding:14px 10px; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:all 0.2s;",
+    dayActive: "border:none; background:#1d1d1f; color:#fff; padding:9px 0; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; letter-spacing:-0.01em;",
+    dayInactive: "border:1px solid rgba(0,0,0,0.08); background:#fff; color:#3a3a3c; padding:9px 0; border-radius:10px; font-size:12px; font-weight:500; cursor:pointer; font-family:inherit; letter-spacing:-0.01em;",
+    tabBase: "flex:1; border:none; padding:9px 10px; font-size:12.5px; font-weight:500; cursor:pointer; border-radius:9px; font-family:inherit; letter-spacing:-0.01em; transition:all 0.2s;",
+    dotInactive: "width:56px; height:56px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px solid rgba(0,0,0,0.06); background:#fff; color:#1d1d1f; cursor:pointer; font-family:inherit; box-shadow:0 1px 3px rgba(0,0,0,0.06); transition:all 0.25s ease;",
+    dotActive: "width:56px; height:56px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; border:none; background:#1d1d1f; color:#fff; cursor:pointer; font-family:inherit; box-shadow:0 10px 26px -6px rgba(29,29,31,0.45), 0 0 0 6px rgba(29,29,31,0.05); transform:scale(1.12); transition:all 0.25s ease;",
+  };
+  S.tabActive = S.tabBase + " background:#fff; color:#1d1d1f; box-shadow:0 1px 3px rgba(0,0,0,0.08);";
+  S.tabInactive = S.tabBase + " background:transparent; color:#6e6e73;";
+
+  // ---------------------------------------------------------------
+  //  LOCAL AI CAPTION GENERATOR
+  //  The original prototype called window.claude.complete() inside the
+  //  Claude design canvas. This standalone build generates copy locally
+  //  so it runs anywhere with zero setup, and transparently upgrades to
+  //  the real model when window.claude is available.
+  // ---------------------------------------------------------------
+  const TONE = {
+    "정중하게": { open: ["안녕하세요, 베이커리 오븐입니다.", "오늘도 오븐을 찾아주셔서 감사합니다."], close: ["편하게 들러주세요.", "정성껏 준비해 두겠습니다."] },
+    "친근하게": { open: ["사장님이 직접 구웠어요!", "오늘 빵 진짜 잘 나왔어요 😊"], close: ["놀러 오세요!", "오늘 안에 만나요~"] },
+    "감성적으로": { open: ["갓 구운 향이 골목까지 번지는 오후.", "따뜻한 빵 한 조각이 필요한 날."], close: ["오늘의 위로, 오븐에서.", "당신의 오후를 데워드릴게요."] },
+  };
+  const SIT = {
+    "한산 시간 채우기": "한가한 오후, 갓 구운 {B}을(를) 여유롭게 즐기실 수 있어요.",
+    "마감 임박 할인": "마감 전 마지막 {B}, 오늘 안에 다 나가야 해요.",
+    "신메뉴 예고": "새로 선보이는 {B}, 가장 먼저 맛보실 분을 찾습니다.",
+    "단골 감사": "늘 찾아주시는 단골님께 드리는 {B} 작은 보답이에요.",
+  };
+  function discountPhrase(d) {
+    if (d === "없음") return "";
+    if (d === "1+1") return "오늘은 1+1, 하나 사면 하나 더 드려요.";
+    return "오후 3–6시 한정 " + d + " 할인으로 모실게요.";
+  }
+  function headlineFor(bread, situation, discount) {
+    if (discount === "없음") {
+      if (situation === "신메뉴 예고") return bread + " 신메뉴 예고";
+      if (situation === "단골 감사") return "단골님께 드리는 " + bread;
+      if (situation === "마감 임박 할인") return "오늘 마지막 " + bread;
+      return "갓 구운 " + bread + ", 지금";
+    }
+    if (discount === "1+1") return "오늘만 " + bread + " 1+1";
+    return "오늘만 " + bread + " " + discount + " 할인";
+  }
+  function hashtagsFor(bread, situation, discount) {
+    const tags = ["#망원동베이커리", "#오븐베이커리", "#" + bread];
+    if (discount !== "없음") tags.push(discount === "1+1" ? "#원플러스원" : "#" + discount + "할인");
+    else if (situation === "신메뉴 예고") tags.push("#신메뉴");
+    else tags.push("#동네빵집");
+    if (situation === "단골 감사") tags.push("#단골이벤트");
+    return tags.slice(0, 5);
+  }
+  function localGenerate(opts, variant) {
+    const t = TONE[opts.tone] || TONE["정중하게"];
+    const open = t.open[variant % t.open.length];
+    const close = t.close[variant % t.close.length];
+    const mid = (SIT[opts.situation] || "").replace("{B}", opts.bread);
+    const disc = discountPhrase(opts.discount);
+    const captionLines = [open, [mid, disc].filter(Boolean).join(" "), close].filter(Boolean);
+    return {
+      headline: headlineFor(opts.bread, opts.situation, opts.discount),
+      caption: captionLines.join("\n"),
+      hashtags: hashtagsFor(opts.bread, opts.situation, opts.discount),
+    };
+  }
+
+  function buildPrompt(o) {
+    return "당신은 망원동 동네 빵집 '베이커리 오븐'을 운영하는 사장님의 인스타그램 마케팅 어시스턴트입니다.\n\n" +
+      "다음 조건에 맞는 인스타그램 게시물 한 개를 작성하세요:\n" +
+      "- 주제 빵: " + o.bread + "\n- 상황: " + o.situation + "\n- 할인: " + o.discount + "\n- 말투: " + o.tone + "\n\n" +
+      "반드시 아래 형식의 JSON으로만 응답하세요:\n" +
+      '{ "headline": "15자 이내 헤드라인", "caption": "2~3줄 본문(줄바꿈 \\n)", "hashtags": ["#1","#2","#3","#4"] }';
+  }
+
+  async function generateAI() {
+    if (state.aiLoading) return;
+    _regenIndex += 1;
+    setState({ aiLoading: true, aiError: null });
+    const opts = { bread: state.bread, situation: state.situation, discount: state.discount, tone: state.tone };
+
+    try {
+      let parsed;
+      if (window.claude && typeof window.claude.complete === "function") {
+        // Real model path (when embedded in the Claude design canvas)
+        const text = await window.claude.complete(buildPrompt(opts));
+        try { parsed = JSON.parse(text); }
+        catch (e) {
+          const m = text.match(/\{[\s\S]*\}/);
+          if (!m) throw new Error("JSON 형식 응답이 아님");
+          parsed = JSON.parse(m[0]);
+        }
+      } else {
+        // Local generator path — simulate latency for the loading state
+        await new Promise((r) => setTimeout(r, 1150));
+        parsed = localGenerate(opts, _regenIndex);
+      }
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      setState({
+        aiLoading: false,
+        aiHeadline: parsed.headline || "",
+        aiCaption: parsed.caption || "",
+        aiHashtags: Array.isArray(parsed.hashtags) ? parsed.hashtags.slice(0, 5) : [],
+        aiHasGenerated: true,
+        aiTimestamp: "오늘 " + hh + ":" + mm,
+      });
+    } catch (err) {
+      setState({ aiLoading: false, aiError: "생성 중 문제가 발생했어요. 잠시 후 다시 시도해주세요." });
+    }
+  }
+
+  // ---------------------------------------------------------------
+  //  SCENARIO PLAYER
+  // ---------------------------------------------------------------
+  const SCENARIOS = [
+    { eyebrow: "01 · 이상감지",    title: "평소와 다르면, 즉시 알아챕니다.", time: "2시 14분" },
+    { eyebrow: "02 · AI 액션 생성", title: "문구·할인·타깃까지 자동 작성.",   time: "2시 14분" },
+    { eyebrow: "03 · 사장님 승인",  title: "읽고, 탭 한 번이면 끝.",         time: "2시 22분" },
+    { eyebrow: "04 · 발송",        title: "인스타·A4 동시에 나갑니다.",     time: "2시 23분" },
+    { eyebrow: "05 · 효과측정",    title: "결과를 추측이 아니라 숫자로.",   time: "3시 35분" },
+    { eyebrow: "06 · 재학습",      title: "잘 된 패턴은 강화됩니다.",       time: "5시 02분" },
+  ];
+
+  function togglePlay() {
+    if (state.playing) {
+      if (_timer) { clearInterval(_timer); _timer = null; }
+      setState({ playing: false });
+    } else {
+      setState({ playing: true });
+      _timer = setInterval(() => {
+        if (state.step >= 5) {
+          clearInterval(_timer); _timer = null;
+          setState({ step: 5, playing: false });
+        } else {
+          setState({ step: state.step + 1 });
+        }
+      }, 2200);
+    }
+  }
+  function goStep(n) {
+    if (_timer) { clearInterval(_timer); _timer = null; }
+    setState({ step: n, playing: false });
+  }
+
+  // ---------------------------------------------------------------
+  //  FORECASTER MATH  (ported verbatim)
+  // ---------------------------------------------------------------
+  const DAY_LABELS = ["월", "화", "수", "목", "금", "토", "일"];
+  const BASE_ITEMS = [
+    { name: "소금빵",   base: 55, price: 3800 },
+    { name: "크루아상", base: 42, price: 4200 },
+    { name: "바게트",   base: 24, price: 5500 },
+    { name: "통밀빵",   base: 18, price: 4800 },
+    { name: "단팥빵",   base: 35, price: 3200 },
+  ];
+  function computeForecast() {
+    const weatherMult = { sun: 1.18, cloud: 1.0, rain: 0.78 }[state.weather];
+    const isWeekend = state.day === 5 || state.day === 6;
+    const dayMult = isWeekend ? 1.32 : 1.0;
+    const maxPossibleQty = Math.max.apply(null, BASE_ITEMS.map((it) => it.base)) * 1.18 * 1.32;
+    const baselineRevenue = BASE_ITEMS.reduce((s, it) => s + it.base * it.price, 0);
+    const forecast = BASE_ITEMS.map((it) => {
+      const rawQty = it.base * weatherMult * dayMult;
+      const qty = Math.round(rawQty);
+      const deltaPct = Math.round((qty / it.base - 1) * 100);
+      let delta, deltaColor;
+      if (deltaPct >= 5) { delta = "+" + deltaPct + "%"; deltaColor = "#0a7a3c"; }
+      else if (deltaPct <= -5) { delta = deltaPct + "%"; deltaColor = "#c03128"; }
+      else { delta = "평소"; deltaColor = "#86868b"; }
+      return { name: it.name, qty: qty, delta: delta, deltaColor: deltaColor, pct: (rawQty / maxPossibleQty * 100) + "%" };
+    });
+    const totalRevenue = forecast.reduce((s, it, i) => s + it.qty * BASE_ITEMS[i].price, 0);
+    const revenueDeltaPct = Math.round((totalRevenue / baselineRevenue - 1) * 100);
+    let forecastDelta, revenueDeltaColor;
+    if (revenueDeltaPct >= 3) { forecastDelta = "+" + revenueDeltaPct + "%"; revenueDeltaColor = "#34c759"; }
+    else if (revenueDeltaPct <= -3) { forecastDelta = revenueDeltaPct + "%"; revenueDeltaColor = "#ff453a"; }
+    else { forecastDelta = "±0%"; revenueDeltaColor = "#a1a1a6"; }
+    return { forecast: forecast, forecastRevenue: "약 " + Math.round(totalRevenue / 10000) + "만원", forecastDelta: forecastDelta, revenueDeltaColor: revenueDeltaColor };
+  }
+
+  // ---------------------------------------------------------------
+  //  CHIP RENDERING
+  // ---------------------------------------------------------------
+  function renderChips(containerId, values, key) {
+    const el = $(containerId);
+    if (el._wired) {
+      Array.prototype.forEach.call(el.children, (btn) => {
+        btn.setAttribute("style", btn.dataset.val === state[key] ? S.pillActive : S.pillInactive);
+      });
+      return;
+    }
+    el.innerHTML = "";
+    values.forEach((v) => {
+      const btn = document.createElement("button");
+      btn.textContent = v;
+      btn.dataset.val = v;
+      btn.setAttribute("style", v === state[key] ? S.pillActive : S.pillInactive);
+      btn.addEventListener("click", () => setState({ [key]: v }));
+      el.appendChild(btn);
+    });
+    el._wired = true;
+  }
+
+  function renderDayChips() {
+    const el = $("dayChips");
+    if (el._wired) {
+      Array.prototype.forEach.call(el.children, (btn, i) => {
+        btn.setAttribute("style", i === state.day ? S.dayActive : S.dayInactive);
+      });
+      return;
+    }
+    el.innerHTML = "";
+    DAY_LABELS.forEach((label, i) => {
+      const btn = document.createElement("button");
+      btn.textContent = label;
+      btn.setAttribute("style", i === state.day ? S.dayActive : S.dayInactive);
+      btn.addEventListener("click", () => setState({ day: i }));
+      el.appendChild(btn);
+    });
+    el._wired = true;
+  }
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  function renderForecastList(forecast) {
+    const el = $("forecastList");
+    el.innerHTML = forecast.map((item) =>
+      '<div>' +
+        '<div style="display:flex; justify-content:space-between; align-items:baseline;">' +
+          '<div style="font-size:12.5px; font-weight:600;">' + esc(item.name) + '</div>' +
+          '<div>' +
+            '<span style="font-size:15px; font-weight:700; letter-spacing:-0.02em;">' + item.qty + '</span>' +
+            '<span style="font-size:10px; color:#86868b; font-weight:500; margin-left:1px;">개</span>' +
+            '<span style="font-size:10px; font-weight:600; margin-left:7px; color:' + item.deltaColor + ';">' + esc(item.delta) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div style="margin-top:5px; height:8px; background:#ececf0; border-radius:4px; overflow:hidden;">' +
+          '<div style="height:100%; width:' + item.pct + '; background:linear-gradient(90deg,#5ac8fa,#0a84ff); border-radius:4px; transition:width 0.6s cubic-bezier(0.2,0.8,0.2,1);"></div>' +
+        '</div>' +
+      '</div>'
+    ).join("");
+  }
+
+  // ---------------------------------------------------------------
+  //  MASTER RENDER
+  // ---------------------------------------------------------------
+  function render() {
+    // ---- forecaster ----
+    $("wBtnSun").setAttribute("style", state.weather === "sun" ? S.wActive : S.wInactive);
+    $("wBtnCloud").setAttribute("style", state.weather === "cloud" ? S.wActive : S.wInactive);
+    $("wBtnRain").setAttribute("style", state.weather === "rain" ? S.wActive : S.wInactive);
+    renderDayChips();
+    const fc = computeForecast();
+    renderForecastList(fc.forecast);
+    $("forecastRevenue").textContent = fc.forecastRevenue;
+    const fd = $("forecastDelta");
+    fd.textContent = fc.forecastDelta;
+    fd.style.color = fc.revenueDeltaColor;
+
+    // ---- AI studio chips ----
+    renderChips("breadChips", ["소금빵", "크루아상", "바게트", "통밀빵", "식빵", "단팥빵"], "bread");
+    renderChips("situationChips", ["한산 시간 채우기", "마감 임박 할인", "신메뉴 예고", "단골 감사"], "situation");
+    renderChips("discountChips", ["없음", "10%", "20%", "30%", "1+1"], "discount");
+    renderChips("toneChips", ["정중하게", "친근하게", "감성적으로"], "tone");
+
+    // ---- AI studio result ----
+    const genBtn = $("generateBtn");
+    const active = !state.aiLoading;
+    genBtn.setAttribute("style",
+      "width:100%; margin-top:18px; background:" + (active ? "#1d1d1f" : "#86868b") +
+      "; color:#fff; border:none; border-radius:980px; padding:13px; font-size:13.5px; font-weight:600; cursor:" +
+      (active ? "pointer" : "wait") +
+      "; font-family:inherit; letter-spacing:-0.01em; display:inline-flex; align-items:center; justify-content:center; gap:8px;");
+    genBtn.textContent = state.aiLoading ? "✨ AI가 캡션을 쓰는 중…" : "✨ Wingman AI로 생성하기";
+
+    const errBox = $("aiErrorBox");
+    if (state.aiError) { errBox.style.display = "block"; errBox.textContent = state.aiError; }
+    else { errBox.style.display = "none"; }
+
+    $("aiLoadingOverlay").style.display = state.aiLoading ? "flex" : "none";
+
+    const showSticker = state.discount !== "없음";
+    const sticker = $("discountSticker");
+    if (showSticker) {
+      sticker.style.display = "block";
+      sticker.textContent = "−" + state.discount.replace("1+1", "50");
+    } else {
+      sticker.style.display = "none";
+    }
+
+    $("aiHeadline").textContent = state.aiHeadline;
+    $("aiCaption").textContent = state.aiCaption;
+    $("aiHashtags").innerHTML = state.aiHashtags.map((tag) =>
+      '<span style="font-size:10.5px; color:#0a84ff; background:rgba(10,132,255,0.08); padding:3px 7px; border-radius:6px;">' + esc(tag) + '</span>'
+    ).join("");
+    $("aiTimestamp").textContent = state.aiTimestamp;
+    $("aiGeneratedBadge").style.display = state.aiHasGenerated ? "flex" : "none";
+
+    // ---- capabilities ----
+    $("tabDetect").setAttribute("style", state.capTab === "detect" ? S.tabActive : S.tabInactive);
+    $("tabAction").setAttribute("style", state.capTab === "action" ? S.tabActive : S.tabInactive);
+    $("tabMeasure").setAttribute("style", state.capTab === "measure" ? S.tabActive : S.tabInactive);
+    $("capDetect").style.display = state.capTab === "detect" ? "block" : "none";
+    $("capAction").style.display = state.capTab === "action" ? "block" : "none";
+    $("capMeasure").style.display = state.capTab === "measure" ? "block" : "none";
+
+    // ---- scenario ----
+    const sc = SCENARIOS[state.step];
+    $("scenarioEyebrow").textContent = sc.eyebrow;
+    $("scenarioTime").textContent = sc.time;
+    $("scenarioTitle").textContent = sc.title;
+    $("scenarioProgressBar").style.width = (((state.step + 1) / 6) * 100) + "%";
+    $("stepNumDisplay").textContent = String(state.step + 1).padStart(2, "0");
+    const circ = 2 * Math.PI * 108;
+    $("loopProgress").setAttribute("stroke-dasharray", ((state.step + 1) / 6 * circ).toFixed(2) + " " + circ.toFixed(2));
+    document.querySelectorAll(".stepDot").forEach((btn) => {
+      const i = parseInt(btn.dataset.step, 10);
+      btn.setAttribute("style", i === state.step ? S.dotActive : S.dotInactive);
+    });
+    document.querySelectorAll(".scStep").forEach((panel) => {
+      panel.style.display = parseInt(panel.dataset.step, 10) === state.step ? "block" : "none";
+    });
+    $("playBtn").textContent = state.playing ? "⏸  일시정지" : "▶  자동 재생";
+  }
+
+  // ---------------------------------------------------------------
+  //  EVENT WIRING
+  // ---------------------------------------------------------------
+  $("wBtnSun").addEventListener("click", () => setState({ weather: "sun" }));
+  $("wBtnCloud").addEventListener("click", () => setState({ weather: "cloud" }));
+  $("wBtnRain").addEventListener("click", () => setState({ weather: "rain" }));
+
+  $("generateBtn").addEventListener("click", generateAI);
+  $("regenBtn").addEventListener("click", generateAI);
+
+  $("tabDetect").addEventListener("click", () => setState({ capTab: "detect" }));
+  $("tabAction").addEventListener("click", () => setState({ capTab: "action" }));
+  $("tabMeasure").addEventListener("click", () => setState({ capTab: "measure" }));
+
+  document.querySelectorAll(".stepDot").forEach((btn) => {
+    btn.addEventListener("click", () => goStep(parseInt(btn.dataset.step, 10)));
+  });
+  $("playBtn").addEventListener("click", togglePlay);
+  $("resetBtn").addEventListener("click", () => goStep(0));
+
+  render();
+})();
+</script>
+</body>
+</html>
